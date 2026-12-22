@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "갯벌 결투",
+  "short_name": "갯벌 결투",
+  "description": "갯벌 생물 영웅들이 기술과 궁극기로 싸우는 1대1 대전 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b6f86",
+  "theme_color": "#07475a",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>갯벌 결투</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#07475a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--sea:#0b6f86;--deep:#07475a;--sand:#ffdf9e;--ink:#08303d;--white:#fffaf0;--coral:#ff5f45;--p2:#ffc531}
@@ -446,7 +450,8 @@ const TX=new Map(),txt=(t,c,s)=>{const k=t+c+s;let q=TX.get(k);if(!q){if(TX.size
 const cv=$('c'),G=cv.getContext('2d'),HP=pen(G,1),WP=pen(G);let cam={x:W/2,y:H/2,w:W},vw=0,vh=0;
 const size=()=>{const r=$('view').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1,Math.max(1,1500/Math.max(r.width,r.height)))*qs;vw=r.width;vh=r.height;cv.width=Math.max(1,vw*d);cv.height=Math.max(1,vh*d)};
 const ro=new ResizeObserver(size);ro.observe($('view'));
-const draw=()=>{if(!vw||!vh)return;const g=G,p=WP,as=vw/vh,[a,b]=F,gap=Math.abs(a.x-b.x),need=state=='ko'?Math.max(560,gap+240):cl(gap+(as<1.4?260:420),Math.max(as<1.4?620:760,Math.abs(a.y-b.y)*as+300*as),W);cam.w+=(need-cam.w)*.07;cam.w=Math.min(cam.w,W);const hh=cam.w/as,fy=hh>=H?H/2-(hh-H)*.2:cl((a.y+b.y)/2-60,hh/2,H-hh/2);cam.x+=(cl((a.x+b.x)/2,cam.w/2,W-cam.w/2)-cam.x)*.12;cam.y+=(fy-cam.y)*.12;cam.x=cl(cam.x,cam.w/2,W-cam.w/2);if(hh<H)cam.y=cl(cam.y,hh/2,H-hh/2);
+const draw=()=>{if(!vw||!vh)return;const sm=mode==3&&!spec&&F.length==2;if(sm)F.forEach((f,i)=>{SM[i].x*=.72;SM[i].y*=.72;f.x+=SM[i].x;f.y+=SM[i].y});try{draw0()}finally{if(sm)F.forEach((f,i)=>{f.x-=SM[i].x;f.y-=SM[i].y})}};
+const draw0=()=>{const g=G,p=WP,as=vw/vh,[a,b]=F,gap=Math.abs(a.x-b.x),need=state=='ko'?Math.max(560,gap+240):cl(gap+(as<1.4?260:420),Math.max(as<1.4?620:760,Math.abs(a.y-b.y)*as+300*as),W);cam.w+=(need-cam.w)*.07;cam.w=Math.min(cam.w,W);const hh=cam.w/as,fy=hh>=H?H/2-(hh-H)*.2:cl((a.y+b.y)/2-60,hh/2,H-hh/2);cam.x+=(cl((a.x+b.x)/2,cam.w/2,W-cam.w/2)-cam.x)*.12;cam.y+=(fy-cam.y)*.12;cam.x=cl(cam.x,cam.w/2,W-cam.w/2);if(hh<H)cam.y=cl(cam.y,hh/2,H-hh/2);
  const k=cv.width/cam.w,sx=calm?0:rnd(-shake,shake)*.5,sy=calm?0:rnd(-shake,shake)*.5;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);const ox=-(cam.x-cam.w/2)+sx,oy=-(cam.y-hh/2)+sy,kc=vw/cam.w,tf=`translate(${(ox*kc).toFixed(1)}px,${(oy*kc).toFixed(1)}px) scale(${kc.toFixed(4)})`;if(tf!==bgT){bgT=tf;BW.style.transform=tf}g.setTransform(k,0,0,k,ox*k,oy*k);const t=performance.now()/1000;idleT=t*3;
  if(curT>0){g.strokeStyle='rgba(220,250,255,.5)';g.lineWidth=3;g.beginPath();for(let i=0;i<10;i++){const y=120+i*48,x=((t*420*curD+i*173)%(W+300)+W+300)%(W+300)-150;g.moveTo(x,y);g.lineTo(x+curD*120,y)}g.stroke()}
  for(let i=0;i<(qs<.6?0:14);i++){const y=H-((t*(26+i%5*9)+i*97)%H);g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=2;g.beginPath();g.arc((i*211)%W+Math.sin(t+i)*9,y,3+i%4*2,0,TAU);g.stroke()}
@@ -551,35 +556,36 @@ $('go').onclick=()=>{if(mode==3)return setReady(!rdy[me]);if(ms==3)setMap(Math.r
 
 /* ---------- 온라인 ----------
    서로의 입력만 주고받고, 입력은 d프레임 뒤에 적용한다. 방장이 1초마다 상태를 보내 어긋나면 바로잡는다. */
-const BITS=['l','r','up','dn','a','s1','s2','u'],PRE='mudduel-kr-';
+const BITS=['l','r','up','dn','a','s1','s2','u'],PRE='mudduel-kr-',ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],sdpSemantics:'unified-plan'};
 const toB=o=>BITS.reduce((v,k,i)=>v|(o[k]?1<<i:0),0),toI=b=>{const o={};BITS.forEach((k,i)=>{if(b>>i&1)o[k]=1});return o};
 const web=/^https?:/.test(location.protocol);let peer=null,con=null,ngen=0,seen=0,rtt=60,gid=0,fn=0,dly=4,sent=-1,mine={},theirs={},logs=[],snaps={},rs={},rlead=0,rn=0,slog=[],rdy=[false,false];
 const note=t=>$('ns').textContent=t,tx=m=>{if(con?.open)try{con.send(m)}catch{}};
-const hang=t=>{$('ping').textContent='';ngen++;con=null;rdy=[false,false];try{peer?.destroy()}catch{}peer=null;me=0;$('code').textContent='';$('link').hidden=true;note(t??'');$('make').disabled=$('join').disabled=false;if(!$('play').hidden&&mode==3)leave(1);else if(mode==3)menu()};
-const wire=c=>{const g=ngen,op=()=>{if(g!=ngen||con==c)return;con=c;seen=performance.now();relay=null;setTimeout(()=>{if(con==c)route(c)},2000);setTimeout(()=>{if(con==c)route(c)},9000);note('친구와 연결됐어요. 영웅을 고르세요.');tx({t:'h',h:pick[me]});if(!me)tx({t:'m',m:ms});tx({t:'hi',a:seen});menu()};c.on('open',op);if(c.open)op();
- const end=()=>{if(g==ngen&&con==c)tour?tLost():hang('친구와 연결이 끊겼어요. 방을 다시 만들어 주세요.')};c.on('close',end);c.on('error',end);c.on('data',m=>{if(g!=ngen||!m||typeof m!='object')return;seen=performance.now();try{rx(m)}catch(e){console.warn(e)}})};
-const open=code=>{hang('연결하는 중…');if(!window.Peer||!window.RTCPeerConnection)return note('이 브라우저에서는 온라인을 쓸 수 없어요.');const g=ngen,host=!code;me=host?0:1;slot=me;$('make').disabled=$('join').disabled=true;
- if(host)code=Array.from({length:5},()=>'ACDEFGHJKLMNPQRTUVWXY3479'[Math.random()*25|0]).join('');
- peer=host?new Peer(PRE+code):new Peer();peer.on('open',()=>{if(g!=ngen)return;if(host){$('code').textContent=code;$('link').hidden=!web;note('친구에게 '+(web?'초대 링크나 ':'')+'방 번호를 보내 주세요. 들어올 때까지 이 창을 열어 두세요.')}else{note('방을 찾는 중…');wire(peer.connect(PRE+code,{reliable:false,serialization:'json'}))}});
+const hang=t=>{$('ping').textContent='';ngen++;con=null;rcU=0;rdy=[false,false];try{peer?.destroy()}catch{}peer=null;me=0;$('code').textContent='';$('link').hidden=true;note(t??'');$('make').disabled=$('join').disabled=false;if(!$('play').hidden&&mode==3)leave(1);else if(mode==3)menu()};
+const wire=c=>{const g=ngen,op=()=>{if(g!=ngen||con==c)return;const back=rcU>0;rcU=0;try{if(con&&con!=c)con.close()}catch{}con=c;seen=performance.now();relay=null;if(back){$('wait').textContent='신호를 기다리는 중…';tx({t:'nd',g:gid,n:conf+1});if(!$('play').hidden){tx({t:'hi',a:seen});return}}setTimeout(()=>{if(con==c)route(c)},2000);setTimeout(()=>{if(con==c)route(c)},9000);note('친구와 연결됐어요. 영웅을 고르세요.');tx({t:'h',h:pick[me]});if(!me)tx({t:'m',m:ms});tx({t:'hi',a:seen});menu()};c.on('open',op);if(c.open)op();
+ const end=()=>{if(g==ngen&&con==c){con=null;lost()}};c.on('close',end);c.on('error',end);c.on('data',m=>{if(g!=ngen||!m||typeof m!='object')return;seen=performance.now();try{rx(m)}catch(e){console.warn(e)}})};
+const open=code=>{hang('연결하는 중…');lastCode=code;if(!window.Peer||!window.RTCPeerConnection)return note('이 브라우저에서는 온라인을 쓸 수 없어요.');const g=ngen,host=!code;me=host?0:1;slot=me;$('make').disabled=$('join').disabled=true;
+ if(host)code=lastCode=Array.from({length:5},()=>'ACDEFGHJKLMNPQRTUVWXY3479'[Math.random()*25|0]).join('');
+ peer=host?new Peer(PRE+code,{config:ICE}):new Peer({config:ICE});peer.on('open',()=>{if(g!=ngen)return;if(host){$('code').textContent=code;$('link').hidden=!web;note('친구에게 '+(web?'초대 링크나 ':'')+'방 번호를 보내 주세요. 들어올 때까지 이 창을 열어 두세요.')}else{note('방을 찾는 중…');wire(peer.connect(PRE+code,{reliable:false,serialization:'json'}))}});
  peer.on('connection',c=>{if(g!=ngen||con)return c.close();wire(c)});peer.on('disconnected',()=>setTimeout(()=>{if(g==ngen&&peer&&!peer.destroyed)try{peer.reconnect()}catch{}},1500));
  peer.on('error',e=>{if(g!=ngen||con)return;hang(e.type=='peer-unavailable'?'그 번호의 방이 없어요. 번호를 확인해 주세요.':e.type=='unavailable-id'?'방 번호가 겹쳤어요. 다시 만들어 주세요.':'연결하지 못했어요. 인터넷이나 와이파이를 확인하고 다시 해 주세요.')});
  if(!host)setTimeout(()=>{if(g==ngen&&!con)hang('연결하지 못했어요. 다른 와이파이나 휴대폰 데이터로 바꿔서 다시 해 보세요.')},20000);menu()};
-const launch=(id,p,sd,d)=>{rdy=[false,false];gid=id;pick=p.slice();seed=sd;dly=d;fn=0;sent=-1;mine={};logs=[];snaps={};rs={};rlead=0;rn=0;mi=[];ti=[];us=[];for(let i=0;i<D0;i++)mi[i]=ti[i]=0;conf=D0-1;rb=-1;rfn=0;snp={};hsn=60;spn=0;tk=0;sent=d-1;for(const k in theirs)if(+k.split(':')[0]<id)delete theirs[k];begin()};
+const launch=(id,p,sd,d)=>{rdy=[false,false];gid=id;D0=d;pick=p.slice();seed=sd;dly=d;fn=0;sent=-1;mine={};logs=[];snaps={};rs={};rlead=0;rn=0;mi=[];ti=[];us=[];for(let i=0;i<D0;i++)mi[i]=ti[i]=0;conf=D0-1;rb=-1;rfn=0;snp={};hsn=60;spn=0;tk=0;for(const k in theirs)if(+k.split(':')[0]<id)delete theirs[k];begin()};
 const setReady=v=>{if(!con)return;rdy[me]=v;tx({t:'r',v});if($('play').hidden)menu();tryStart()},tryStart=()=>{if(!me&&con&&rdy[0]&&rdy[1]&&($('play').hidden||state=='end'))again()};
-const again=()=>{if(!con||me)return;if(ms==3||tour)setMap(Math.random()*3|0);const d=cl(Math.ceil(rtt/2/16.7)+2,3,14),sd=Math.random()*1e9|0;tx({t:'go',g:gid+1,p:pick,s:sd,d,m:mp});launch(gid+1,pick,sd,d);if(tour)tSend({t:'ss',k:tkey,n:0,s:pack(),p:pick,m:mp})};
+const again=()=>{if(!con||me)return;if(ms==3||tour)setMap(Math.random()*3|0);const d=rtt>160?3:2,sd=Math.random()*1e9|0;tx({t:'go',g:gid+1,p:pick,s:sd,d,m:mp});launch(gid+1,pick,sd,d);if(tour)tSend({t:'ss',k:tkey,n:0,s:pack(),p:pick,m:mp})};
 /* 롤백 방식: 내 입력은 D0프레임 뒤에 바로 쓰고, 상대 입력은 마지막 값으로 예측한다. 실제 입력이 예측과 다르면 그 프레임으로 되감아 다시 계산한다. */
-const D0=2,WIN=14;let mi=[],ti=[],us=[],conf=-1,rb=-1,rfn=0,snp={},hsn=60,spn=0,tk=0,fixes=0;
+const WIN=14;let D0=2,mi=[],ti=[],us=[],conf=-1,rb=-1,rfn=0,snp={},hsn=60,spn=0,tk=0,fixes=0;
 let relay=null;
 const route=async c=>{try{const st=await c.peerConnection.getStats();let id,pr;st.forEach(x=>{if(x.type=='transport'&&x.selectedCandidatePairId)id=x.selectedCandidatePairId});st.forEach(x=>{if(x.type=='candidate-pair'&&(id?x.id==id:x.nominated&&x.state=='succeeded'))pr=x});if(!pr)return;const t=y=>st.get(y)?.candidateType;relay=t(pr.localCandidateId)=='relay'||t(pr.remoteCandidateId)=='relay'}catch{}};
 const pred=n=>ti[n]??(conf>=0?ti[conf]:0);
 const step1=n=>{const t=pred(n),m=mi[n]|0;us[n]=t;frame(()=>{F[0].in=toI(me?t:m);F[1].in=toI(me?m:t)})};
 const resay=()=>{pips();$('rl').textContent=rule>=0?RN[rule]:'';if(state=='count')say(stT<.6?'시작!':rtxt());else if(state=='ko'){const l=F.map(f=>f.hp<=0),w=l[0]&&l[1]?-1:l[0]?1:0;say(w<0?'무승부':`${HR[pick[w]].n} 승!`)}else if(state=='play')say('')};
-const resim=(n,st)=>{const q=quiet,s0=state;quiet=true;unpack(st);for(let i=n;i<fn&&state!='end';i++){snp[i]=i==n?st:pack();step1(i)}quiet=q;if(s0!=state||state!='play')resay()};
+const SM=[{x:0,y:0},{x:0,y:0}];
+const resim=(n,st)=>{const q=quiet,s0=state,p0=F.map(f=>[f.x,f.y]);quiet=true;unpack(st);for(let i=n;i<fn&&state!='end';i++){snp[i]=i==n?st:pack();step1(i)}quiet=q;F.forEach((f,i)=>{const dx=p0[i][0]-f.x,dy=p0[i][1]-f.y;if(Math.abs(dx)<160&&Math.abs(dy)<160){SM[i].x+=dx;SM[i].y+=dy}});if(s0!=state||state!='play')resay()};
 const check=()=>{for(const k in rs){const n=+k;if(conf<n-1||fn<=n)continue;const st=rs[k];delete rs[k];if(snp[n]!==st&&state!='end'){fixes++;resim(n,st)}}};
-const netFrame=()=>{if(state=='end'||!con)return true;tk++;
+const netFrame=()=>{if(state=='end')return true;if(!con)return false;tk++;
  const ln=fn+D0;if(mi[ln]===undefined){mi[ln]=toB(all());const b=[];for(let i=Math.max(0,ln-11);i<=ln;i++)b.push(mi[i]|0);tx({t:'i',g:gid,n:ln,b,f:fn})}
  if(rb>=0&&rb<fn&&snp[rb])resim(rb,snp[rb]);rb=-1;if(me)check();
- if(fn-conf>WIN)return false;if(state=='ko'&&stT<=T*1.5&&conf<fn)return false;
+ if(fn-conf>WIN||state=='ko'&&stT<=T*1.5&&conf<fn){if(tk%30==0)tx({t:'nd',g:gid,n:conf+1});return false}
  if(tk%8==0&&fn>60&&fn-(rfn+rtt/33.4)>1.5)return false;
  snp[fn]=pack();delete snp[fn-90];step1(fn);fn++;
  if(!me){if(tour){while(spn<fn&&spn<=conf){sb.push([mi[spn]|0,ti[spn]]);spn++}if(sb.length>5||state=='end'&&sb.length){tSend({t:'sp',k:tkey,n:spn-sb.length,f:sb,e:state=='end'?1:0});sb=[]}}
@@ -589,9 +595,10 @@ const rx=m=>{switch(m.t){
  case'h':if(Object.hasOwn(HR,m.h)&&pick[1-me]!=m.h){pick[1-me]=m.h;if($('play').hidden)menu()}break;
  case'hi':tx({t:'yo',a:m.a});break;
  case'yo':{const v=performance.now()-m.a;if(v>=0&&v<5000){rtt+=(v-rtt)*.3;$('ping').textContent=Math.round(rtt)+'ms'+(relay==null?'':relay?' · 중계':' · 직접');if($('play').hidden)note(`친구와 연결됐어요. 왕복 지연 ${Math.round(rtt)}ms`)}break}
- case'go':if(me&&Array.isArray(m.p)&&m.p.length==2&&m.p.every(x=>Object.hasOwn(HR,x))&&Number.isInteger(m.g)&&m.g>gid){setMap([0,1,2].includes(m.m)?m.m:0);launch(m.g,m.p,m.s|0,cl(m.d|0,3,14))}break;
+ case'go':if(me&&Array.isArray(m.p)&&m.p.length==2&&m.p.every(x=>Object.hasOwn(HR,x))&&Number.isInteger(m.g)&&m.g>gid){setMap([0,1,2].includes(m.m)?m.m:0);launch(m.g,m.p,m.s|0,cl(m.d|0,2,3))}break;
  case'm':if(me&&[0,1,2,3].includes(m.m)){ms=m.m;if(ms<3)setMap(ms);if($('play').hidden)menu()}break;
- case'i':if(m.g===gid&&Number.isInteger(m.n)&&Array.isArray(m.b)){const A=m.b.slice(-12);A.forEach((v,j)=>{const n=m.n-(A.length-1-j);if(n>=0&&ti[n]===undefined){ti[n]=v&255;if(n<fn&&us[n]!==ti[n]&&(rb<0||n<rb))rb=n}});while(ti[conf+1]!==undefined)conf++;if(Number.isInteger(m.f)&&m.f>rfn)rfn=m.f}break;
+ case'nd':if(m.g===gid&&Number.isInteger(m.n)&&m.n>=0){const last=mi.length-1;for(let a=m.n;a<=last;a+=100){const z=Math.min(last,a+99),b=[];for(let i=a;i<=z;i++)b.push(mi[i]|0);tx({t:'i',g:gid,n:z,b,f:fn})}}break;
+ case'i':if(m.g===gid&&Number.isInteger(m.n)&&Array.isArray(m.b)){const A=m.b.slice(-100);A.forEach((v,j)=>{const n=m.n-(A.length-1-j);if(n>=0&&ti[n]===undefined){ti[n]=v&255;if(n<fn&&us[n]!==ti[n]&&(rb<0||n<rb))rb=n}});while(ti[conf+1]!==undefined)conf++;if(Number.isInteger(m.f)&&m.f>rfn)rfn=m.f}break;
  case's':if(me&&m.g===gid&&typeof m.s=='string'&&Number.isInteger(m.n))rs[m.n]=m.s;break;
  case'r':rdy[1-me]=!!m.v;if($('play').hidden)menu();else if(state=='end'&&m.v&&!rdy[me]&&!$('fr'))$('msg').insertAdjacentHTML('beforeend','<p id="fr" style="font-size:22px">친구가 한 판 더를 눌렀어요</p>');tryStart();break;
  case'lob':if(!tour&&!$('play').hidden)leave(1);break}};
@@ -603,7 +610,7 @@ const tSay=t=>$('ts').textContent=t,tId=i=>TR.ps[i]?.id;
 const tCur=()=>TR&&TR.st=='run'?TR.rs?.[TR.r]?.[TR.m]:null,tNm=i=>{const x=tCur(),p=x&&TR.ps[i?x.b:x.a];return p?String(p.n):''};
 const tCast=()=>{if(towner){const m={t:'T',T:TR};for(const c of mem.keys())if(c.open)try{c.send(m)}catch{}}tSync()};
 const tSend=m=>{if(towner){const x=tCur(),ob=x&&tId(x.b);for(const[c,id]of mem)if(id!=ob&&c.open)try{c.send(m)}catch{}}else if(hub?.open)try{hub.send(m)}catch{}};
-const tHang=t=>{tgen++;clearTimeout(advT);advT=0;for(const c of mem.keys())try{c.close()}catch{}mem.clear();try{hub?.close()}catch{}hub=null;TR=null;towner=false;tkey='';tRole='';if(sp0){pick=sp0;sp0=null}spec=synced=false;sq=[];pend=null;hang('');tSay(t||'')};
+const tHang=t=>{tgen++;rcU=0;clearTimeout(advT);advT=0;for(const c of mem.keys())try{c.close()}catch{}mem.clear();try{hub?.close()}catch{}hub=null;TR=null;towner=false;tkey='';tRole='';if(sp0){pick=sp0;sp0=null}spec=synced=false;sq=[];pend=null;hang('');tSay(t||'')};
 const tWin=(r,m,w)=>{TR.rs[r][m].w=w;const nx=TR.rs[r+1]?.[m>>1];if(nx)nx[m%2?'b':'a']=w;else TR.champ=w};
 const tAdv=()=>{advT=0;for(let go=true;go;){go=false;TR.r=-1;out:for(let r=0;r<TR.rs.length;r++)for(let m=0;m<TR.rs[r].length;m++){const x=TR.rs[r][m];if(x.w!=null||x.a==null||x.b==null)continue;const ga=x.a<0||TR.ps[x.a].gone,gb=x.b<0||TR.ps[x.b].gone;if(ga||gb){tWin(r,m,ga&&gb?-1:ga?x.b:x.a);go=true}else{TR.r=r;TR.m=m}break out}}
  if(TR.r<0){TR.st='done';TR.r=TR.m=0}};
@@ -638,7 +645,7 @@ const tSync=()=>{const k=TR&&TR.st=='run'?TR.r+':'+TR.m:'';
  tPend();if($('play').hidden)menu()};
 const tOpen=code=>{const nm=($('tn').value.trim()||'선수').slice(0,8);try{localStorage.setItem('mudname',nm)}catch{}tHang('연결하는 중…');if(!window.Peer||!window.RTCPeerConnection)return tSay('이 브라우저에서는 온라인을 쓸 수 없어요.');
  const g=tgen,own=!code;if(own)code=Array.from({length:5},()=>'ACDEFGHJKLMNPQRTUVWXY3479'[Math.random()*25|0]).join('');tcode=code;
- peer=own?new Peer(PRE5+code):new Peer();
+ peer=own?new Peer(PRE5+code,{config:ICE}):new Peer({config:ICE});
  peer.on('open',id=>{if(g!=tgen)return;if(own){towner=true;TR={ps:[{id,n:nm}],st:'lobby'};tSay('');tSync()}else{tSay('방을 찾는 중…');const c=hub=peer.connect(PRE5+code,{reliable:true,serialization:'json',metadata:{k:'hub',n:nm}});c.on('open',()=>{if(g==tgen)tSay('')});c.on('data',m=>{if(g==tgen&&m&&typeof m=='object')try{tRx(m)}catch(e){console.warn(e)}});const bye=()=>{if(g==tgen)tHang('방장과 연결이 끊겼어요.')};c.on('close',bye);c.on('error',bye);setTimeout(()=>{if(g==tgen&&!TR)tHang('방에 들어가지 못했어요. 번호와 인터넷을 확인해 주세요.')},20000)}});
  peer.on('connection',c=>{if(g!=tgen)return c.close();const md=c.metadata||{};
   if(md.k=='hub'&&towner){if(TR.st!='lobby'||TR.ps.length>7){c.on('open',()=>{try{c.send({t:'no'})}catch{}setTimeout(()=>c.close(),500)});return}
@@ -658,7 +665,14 @@ const tRender=()=>{$('tf').hidden=!!TR||!!peer;const el=$('tb');let h='';
  if(el._h!==h){el._h=h;el.innerHTML=h}};
 $('tb').onclick=e=>{const t=e.target.dataset.t;if(!t)return;if(t=='quit')tHang('');else if(t=='watch'){want=true;menu()}else if(towner){if(t=='start')tStart();else if(t=='again'){TR.ps=TR.ps.filter(p=>!p.gone).map(p=>({id:p.id,n:p.n}));TR.st='lobby';delete TR.rs;tCast()}else if(t[0]=='f'){const x=tCur();if(x&&x.w==null&&!advT){tWin(TR.r,TR.m,t=='f1'?x.b:x.a);tCast();tLater()}}}};
 $('tmk').onclick=()=>tOpen('');$('tjn').onclick=()=>{const c=$('tcode').value.trim().toUpperCase();/^[A-Z0-9]{5}$/.test(c)?tOpen(c):tSay('방 번호 5자리를 넣어 주세요.')};$('tcode').onkeydown=e=>{if(e.key=='Enter')$('tjn').click()};try{$('tn').value=localStorage.getItem('mudname')||''}catch{}
-setInterval(()=>{if(!con)return;tx({t:'hi',a:performance.now()});if($('play').hidden)tx({t:'h',h:pick[me]});if(performance.now()-seen>15000)tour?tLost():hang('친구와 연결이 끊겼어요. 방을 다시 만들어 주세요.')},1000);
+/* 다시 잇기: 손님은 방장에게 다시 연결을 걸고, 방장은 들어오기를 기다린다. 끊긴 동안의 입력은 다시 받아서 하던 경기를 그대로 잇는다 */
+let lastCode='',rcU=0,rcA=0;
+const lost=()=>{if(mode!=3||!peer)return;if(!rcU){rcU=performance.now()+25000;rcA=0;note('연결이 끊겨 다시 잇는 중…');$('wait').textContent='연결이 끊겨 다시 잇는 중…'}};
+const retry=()=>{if(!rcU||con)return;const now=performance.now();if(now>rcU){rcU=0;$('wait').textContent='신호를 기다리는 중…';return tour?tLost():hang('친구와 연결이 끊겼어요. 방을 다시 만들어 주세요.')}
+ if(now<rcA)return;rcA=now+3000;if(!peer||peer.destroyed)return;if(peer.disconnected)try{peer.reconnect()}catch{}
+ if(tour){const x=tCur();if(tRole=='b'&&x){const c=peer.connect(tId(x.a),{reliable:false,serialization:'json',metadata:{k:'match',key:tkey},config:ICE});if(c)wire(c)}}else if(me==1&&lastCode){const c=peer.connect(PRE+lastCode,{reliable:false,serialization:'json',config:ICE});if(c)wire(c)}};
+setInterval(()=>{retry();if(!con)return;tx({t:'hi',a:performance.now()});if($('play').hidden)tx({t:'h',h:pick[me]});if(performance.now()-seen>8000){const c=con;con=null;try{c.close()}catch{}lost()}},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&con&&performance.now()-seen>4000){const c=con;con=null;try{c.close()}catch{}lost()}});
 $('make').onclick=()=>open('');$('join').onclick=()=>{const c=$('num').value.trim().toUpperCase();/^[A-Z0-9]{5}$/.test(c)?open(c):note('방 번호 5자리를 넣어 주세요.')};$('num').onkeydown=e=>{if(e.key=='Enter')$('join').click()};
 $('link').onclick=async()=>{const u=location.href.split('#')[0]+'#'+$('code').textContent;try{if(navigator.share&&touch)await navigator.share({title:'갯벌 결투',url:u});else{await navigator.clipboard.writeText(u);note('링크를 복사했어요. 친구에게 보내세요.')}}catch(e){if(e.name!='AbortError')note(u)}};
 const inv=/^#([A-Z0-9]{5})$/.exec(location.hash);if(inv){mode=3;history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>open(inv[1]))}
@@ -673,5 +687,6 @@ menu();
 /*TEST*/
 }
 </script>
+<script>if("serviceWorker"in navigator&&location.protocol=="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
